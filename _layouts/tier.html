@@ -7,7 +7,6 @@
 
     {% include topbar.html %}
 
-    {% assign kicker = page.kicker | default: "The tasting ranking" %}
     {% assign noun = page.noun | default: "title" %}
     {% assign collection = site.data[page.collection] %}
     {% assign items = collection.items %}
@@ -15,10 +14,7 @@
 
     <main class="page page--tier" aria-labelledby="tier-title">
       <div class="tier-page">
-        <header class="tier-page-header">
-          <p class="tier-page-kicker">{{ kicker }}</p>
-          <h1 id="tier-title" class="tier-page-title">{{ page.title }}</h1>
-        </header>
+        <h1 id="tier-title" class="page-title">{{ page.title }}</h1>
 
         <div id="tier-board" class="tier-board">
           {% for tier in tiers %}
@@ -31,7 +27,6 @@
             <section class="tier-board-row" data-tier="{{ key }}" aria-labelledby="tier-{{ key }}">
               <div class="tier-board-rail" tabindex="0" data-tier-description="{{ desc }}" aria-label="{{ label }} tier: {{ desc }}">
                 <div class="tier-board-letter" id="tier-{{ key }}">{{ label }}</div>
-                <div class="tier-board-count">{{ n }} {{ noun }}{% unless n == 1 %}s{% endunless %}</div>
               </div>
               <div class="tier-board-items">
                 <div class="tier-board-empty"{% if n > 0 %} hidden{% endif %}>No {{ noun }}s in this tier.</div>
