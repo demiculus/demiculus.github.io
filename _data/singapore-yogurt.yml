@@ -1,4 +1,14 @@
 items:
+  - name: Annie's Plain Greek
+    brand: Annie's
+    country: Singapore
+    tier: s
+    image: /img/yogurt/annies-plain-greek.png
+  - name: Alexandre A2 Plain
+    brand: Alexandre Family Farm
+    country: Singapore
+    tier: s
+    image: /img/yogurt/alexandre-a2-plain.png
   - name: Sahara Greek Krema
     brand: Sahara
     country: Singapore
