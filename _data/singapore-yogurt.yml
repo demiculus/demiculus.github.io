@@ -14,6 +14,11 @@ items:
     country: Singapore
     tier: b
     image: /img/yogurt/chobani-natural.png
+  - name: Pauls Natural Set
+    brand: Pauls
+    country: Singapore
+    tier: c
+    image: /img/yogurt/pauls-natural-set.png
   - name: Farmers Union Greek Style
     brand: Farmers Union
     country: Singapore
