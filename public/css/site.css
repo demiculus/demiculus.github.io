@@ -395,6 +395,23 @@ figcaption, .caption {
   margin: 1.5em 0;
   max-width: 540px;
 }
+.embed--youtube {
+  position: relative;
+  width: 100%;
+  margin: 0 0 1.6em;
+  aspect-ratio: 16 / 9;
+}
+.embed--youtube iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.embed--short {
+  aspect-ratio: 9 / 16;
+  max-width: 320px;
+}
 
 .meme-grid {
   display: flex;
