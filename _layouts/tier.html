@@ -15,6 +15,7 @@
     <main class="page page--tier" aria-labelledby="tier-title">
       <div class="tier-page">
         <h1 id="tier-title" class="page-title">{{ page.title }}</h1>
+        {% if page.description %}<p class="page-lede">{{ page.description }}</p>{% endif %}
 
         <div id="tier-board" class="tier-board">
           {% for tier in tiers %}

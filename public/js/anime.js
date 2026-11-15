@@ -321,7 +321,7 @@
 
     if (!shows.length) {
       root.innerHTML =
-        '<p class="anime-up-next-label">Up next</p>' +
+        '<p class="section-label">Up next</p>' +
         '<p class="anime-muted">Nothing left in the queue — you\'ve rated every scored show.</p>';
       return;
     }
@@ -337,7 +337,7 @@
       );
     });
 
-    root.innerHTML = '<p class="anime-up-next-label">Up next</p>';
+    root.innerHTML = '<p class="section-label">Up next</p>';
     root.appendChild(list);
   }
 

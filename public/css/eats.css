@@ -1,28 +1,11 @@
 .eats-page {
   --eats-surface: color-mix(in srgb, var(--bg) 88%, var(--text));
-  --eats-radius: 14px;
+  --eats-radius: 6px;
   width: 100%;
 }
 
-.page.page--eats,
-.page.page--eats + .site-footer {
-  max-width: 720px;
-}
-
 .eats-header {
-  margin-bottom: 28px;
-}
-
-.eats-header h1 {
-  margin: 0 0 8px;
-  font-size: 32px;
-  letter-spacing: -0.03em;
-}
-
-.eats-lede {
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
+  margin-bottom: 24px;
 }
 
 .eats-status {
@@ -163,10 +146,6 @@
 }
 
 @media (max-width: 520px) {
-  .eats-header h1 {
-    font-size: 28px;
-  }
-
   .eats-table th,
   .eats-table td {
     padding: 8px 8px;

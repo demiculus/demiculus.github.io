@@ -361,6 +361,18 @@ figcaption, .caption {
   font-size: 28px;
   margin: 0 0 24px;
 }
+.page-title:has(+ .page-lede) {
+  margin-bottom: 8px;
+}
+.page-lede {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+.anime-header .page-lede,
+.eats-header .page-lede {
+  margin-bottom: 0;
+}
 
 /* ---------- related posts ---------- */
 .related-posts {

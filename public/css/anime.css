@@ -1,19 +1,12 @@
 .anime-page {
   --anime-surface: color-mix(in srgb, var(--bg) 88%, var(--text));
   --anime-surface-hover: color-mix(in srgb, var(--bg) 82%, var(--text));
-  --anime-shadow: 0 1px 2px color-mix(in srgb, var(--text) 6%, transparent),
-    0 8px 24px color-mix(in srgb, var(--text) 4%, transparent);
-  --anime-radius: 14px;
+  --anime-radius: 6px;
   width: 100%;
 }
 
-.page.page--anime,
-.page.page--anime + .site-footer {
-  max-width: 720px;
-}
-
 .anime-header {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .anime-header-main {
@@ -27,12 +20,6 @@
 .anime-header-copy {
   flex: 1 1 220px;
   min-width: 0;
-}
-
-.anime-header h1 {
-  margin: 0 0 8px;
-  font-size: 32px;
-  letter-spacing: -0.03em;
 }
 
 .anime-auth-panel {
@@ -67,7 +54,6 @@
   border: 1px solid var(--border);
   border-radius: var(--anime-radius);
   background: var(--anime-surface);
-  box-shadow: var(--anime-shadow);
 }
 
 .anime-login-panel.is-open {
@@ -102,15 +88,6 @@
   margin: 0 0 28px;
 }
 
-.anime-up-next-label {
-  margin: 0 0 10px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .anime-lede,
 .anime-muted {
   margin: 0;
@@ -121,9 +98,9 @@
 
 .anime-field-label {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 6px;
@@ -322,7 +299,6 @@
   border: 1px solid var(--border);
   border-radius: var(--anime-radius);
   background: var(--anime-surface);
-  box-shadow: var(--anime-shadow);
 }
 
 .anime-add-panel[hidden] {
@@ -345,7 +321,7 @@
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--anime-radius);
   background: var(--bg);
 }
 
@@ -484,7 +460,6 @@
   background: var(--anime-surface);
   font-size: 14px;
   color: var(--muted);
-  box-shadow: var(--anime-shadow);
 }
 
 .anime-board-sentinel {
@@ -500,7 +475,6 @@
   border: 1px solid var(--border);
   border-radius: var(--anime-radius);
   background: var(--anime-surface);
-  box-shadow: var(--anime-shadow);
 }
 
 .anime-row {
@@ -536,33 +510,32 @@
   position: relative;
   z-index: 1;
   flex-shrink: 0;
-  width: 48px;
+  width: 64px;
   text-align: center;
   pointer-events: none;
 }
 
 .anime-row-score-n {
   display: block;
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 28px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
 .anime-row-score-l {
   display: block;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .anime-row-score.is-none .anime-row-score-n {
   color: var(--muted);
-  font-size: 18px;
 }
 
 .anime-row-poster {
@@ -574,7 +547,6 @@
   border-radius: 6px;
   overflow: hidden;
   background: color-mix(in srgb, var(--text) 8%, var(--bg));
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .anime-row-poster img {
@@ -638,7 +610,7 @@
 .anime-who-chip b {
   margin-left: 3px;
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .anime-who-chip.is-empty {
@@ -670,7 +642,6 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
 }
 
 .anime-tip:hover::after,
@@ -841,10 +812,6 @@
 }
 
 @media (max-width: 520px) {
-  .anime-header h1 {
-    font-size: 28px;
-  }
-
   .anime-categories {
     width: 100%;
   }
@@ -866,14 +833,6 @@
   .anime-row {
     gap: 12px;
     padding: 12px 14px;
-  }
-
-  .anime-row-score {
-    width: 40px;
-  }
-
-  .anime-row-score-n {
-    font-size: 18px;
   }
 
   .anime-row-poster {

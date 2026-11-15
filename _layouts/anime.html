@@ -12,7 +12,8 @@
         <header class="anime-header">
           <div class="anime-header-main">
             <div class="anime-header-copy">
-              <h1>Anime Tiers</h1>
+              <h1 class="page-title">{{ page.title }}</h1>
+              {% if page.description %}<p class="page-lede">{{ page.description }}</p>{% endif %}
             </div>
             <div class="anime-auth-panel" id="anime-auth-panel">
               <div class="anime-auth" id="anime-auth"></div>

@@ -25,7 +25,7 @@ body.has-tier .site-footer {
 .tier-board-row {
   background: var(--bg);
   display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-columns: 72px minmax(0, 1fr);
   margin: 0;
   min-height: 245px;
 }
@@ -47,9 +47,9 @@ body.has-tier .site-footer {
 .tier-board-row[data-tier="d"] .tier-board-rail { background: var(--tier-d); }
 
 .tier-board-letter {
-  font-size: 3.5rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -107,17 +107,14 @@ a.tier-card:hover {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
   overflow: hidden;
   position: relative;
-  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+  transition: border-color 140ms ease;
 }
 
 .tier-card:hover .tier-card-cover,
 .tier-card:focus-visible .tier-card-cover {
   border-color: var(--accent);
-  box-shadow: 0 7px 18px rgba(16, 24, 40, 0.16);
-  transform: translateY(-3px);
 }
 
 .tier-card:focus-visible {
@@ -125,7 +122,7 @@ a.tier-card:hover {
 }
 
 .tier-card:focus-visible .tier-card-cover {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent), 0 7px 18px rgba(16, 24, 40, 0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .tier-card-image {
@@ -147,9 +144,9 @@ a.tier-card:hover {
   background: rgba(255, 255, 255, 0.94);
   border-radius: 3px;
   bottom: 0.4rem;
-  color: #344054;
-  font-size: 0.65rem;
-  font-weight: 700;
+  color: #111;
+  font-size: 13px;
+  font-weight: 600;
   left: 0.4rem;
   max-width: calc(100% - 0.8rem);
   overflow: hidden;
@@ -178,8 +175,8 @@ a.tier-card:hover {
   -webkit-line-clamp: 4;
   color: var(--text);
   display: -webkit-box;
-  font-size: 0.76rem;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1.25;
   min-height: 1.9em;
   overflow: hidden;
@@ -187,12 +184,11 @@ a.tier-card:hover {
 }
 
 .tier-tooltip {
-  background: #111827;
-  border: 1px solid #344054;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.3);
-  color: #f9fafb;
-  font-size: 0.8rem;
+  color: var(--text);
+  font-size: 14px;
   line-height: 1.4;
   max-width: min(300px, calc(100vw - 24px));
   padding: 0.8rem;
@@ -207,23 +203,23 @@ a.tier-card:hover {
 }
 
 .tier-tooltip-title {
-  border-bottom: 1px solid #344054;
-  font-size: 0.9rem;
-  font-weight: 750;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 0.55rem;
   padding-bottom: 0.5rem;
 }
 
 .tier-tooltip-meta {
-  color: #d0d5dd;
+  color: var(--muted);
   margin-bottom: 0.55rem;
 }
 
 .tier-tooltip-section {
-  color: #98a2b3;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   margin: 0.65rem 0 0.25rem;
   text-transform: uppercase;
 }
@@ -240,7 +236,7 @@ a.tier-card:hover {
 }
 
 .tier-tooltip-row > :last-child {
-  color: #e4e7ec;
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -249,10 +245,6 @@ a.tier-card:hover {
   .tier-board-row {
     grid-template-columns: 58px minmax(0, 1fr);
     min-height: 215px;
-  }
-
-  .tier-board-letter {
-    font-size: 2.25rem;
   }
 
   .tier-board-items {
@@ -269,10 +261,5 @@ a.tier-card:hover {
 @media (prefers-reduced-motion: reduce) {
   .tier-card-cover {
     transition: none;
-  }
-
-  .tier-card:hover .tier-card-cover,
-  .tier-card:focus-visible .tier-card-cover {
-    transform: none;
   }
 }
