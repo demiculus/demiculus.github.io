@@ -1232,10 +1232,11 @@
     pendingTier = null;
   }
 
-  function showPickList(shows, tier) {
+  function showPickList(shows, tier, labelText) {
     pendingTier = tier;
     els.pick.hidden = false;
     renderStatus('');
+    els.pick.querySelector('.anime-pick-label').textContent = labelText || 'Multiple matches. Pick one:';
 
     var list = $('anime-pick-list');
     list.innerHTML = '';
@@ -1272,7 +1273,12 @@
       btn.appendChild(poster);
       btn.appendChild(body);
       btn.addEventListener('click', function () {
-        finalizeAdd(show, tier, true);
+        var pickTier = tier;
+        if (pickTier === undefined) {
+          var tierValue = $('anime-tier').value;
+          pickTier = tierValue ? Number(tierValue) : null;
+        }
+        finalizeAdd(show, pickTier, true);
       });
       list.appendChild(btn);
     });
@@ -1423,9 +1429,32 @@
       });
     }
     $('anime-add-form').addEventListener('submit', addAnime);
+    var liveTimer = null;
+    var liveSeq = 0;
     $('anime-title').addEventListener('input', function () {
-      hidePickList();
       updateAddFormState();
+      window.clearTimeout(liveTimer);
+      var query = $('anime-title').value.trim();
+      var seq = ++liveSeq;
+      if (query.length < 2) {
+        hidePickList();
+        return;
+      }
+      liveTimer = window.setTimeout(async function () {
+        var shows;
+        try {
+          var data = await fetchImdbSuggest(query);
+          shows = rankShowsByTitle(parseImdbSuggestResults(data), query);
+        } catch (_) {
+          return;
+        }
+        if (seq !== liveSeq || adding) return;
+        if (!shows.length) {
+          hidePickList();
+          return;
+        }
+        showPickList(shows, undefined, 'IMDb matches. Pick one to add:');
+      }, 150);
     });
     var searchTimer = null;
     els.search.addEventListener('input', function () {
