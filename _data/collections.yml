@@ -1,6 +1,9 @@
 # Ordering of the /collections/ list.
 # Slug must match the Markdown filename (without the .md).
 
+- slug: lee-kuan-yew
+  title: Lee Kuan Yew
+
 - slug: singapore-yogurt
   title: Singapore Yogurt
 
