@@ -9,16 +9,16 @@ items:
     country: Singapore
     tier: b
     image: /img/yogurt/kalo-authentic-greek.jpg
-  - name: Chobani Natural
-    brand: Chobani
-    country: Singapore
-    tier: b
-    image: /img/yogurt/chobani-natural.png
   - name: Annie's Plain Greek
     brand: Annie's
     country: Singapore
     tier: c
     image: /img/yogurt/annies-plain-greek.png
+  - name: Chobani Natural
+    brand: Chobani
+    country: Singapore
+    tier: c
+    image: /img/yogurt/chobani-natural.png
   - name: Pauls Natural Set
     brand: Pauls
     country: Singapore
