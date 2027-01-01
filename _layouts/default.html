@@ -29,6 +29,18 @@
     <script async src="https://www.instagram.com/embed.js"></script>
     {% endif %}
 
+    {% if page.twitter %}
+    <script>
+      (function () {
+        var theme = document.documentElement.getAttribute('data-theme');
+        var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var nodes = document.querySelectorAll('.twitter-tweet');
+        for (var i = 0; i < nodes.length; i++) nodes[i].setAttribute('data-theme', dark ? 'dark' : 'light');
+      })();
+    </script>
+    <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+    {% endif %}
+
     {% include analytics-script.html %}
 
   </body>

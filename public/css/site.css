@@ -424,6 +424,13 @@ figcaption, .caption {
   aspect-ratio: 9 / 16;
   max-width: 320px;
 }
+.embed--twitter {
+  margin: 0 0 1.6em;
+  max-width: 550px;
+}
+.embed--twitter .twitter-tweet {
+  margin: 0;
+}
 
 .meme-grid {
   display: flex;
