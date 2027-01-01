@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+  {% include head.html %}
+
+  <body{% include analytics-attrs.html %}
+
+    {% include topbar.html %}
+
+    <main class="page page--timeline">
+      <section class="timeline-page ph-no-capture">
+        <h1 class="page-title">{{ page.title }}</h1>
+
+        <div id="timeline-days"></div>
+        <div id="timeline-more" class="timeline-more">Loading…</div>
+        <div id="timeline-status" class="timeline-status" role="status" hidden></div>
+      </section>
+
+      <link rel="stylesheet" href="/public/css/timeline.css?v={{ site.time | date: '%s' }}">
+      {% include analytics-script.html %}
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="/public/js/timeline-config.js?v={{ site.time | date: '%s' }}"></script>
+      <script src="/public/js/timeline.js?v={{ site.time | date: '%s' }}"></script>
+    </main>
+
+    {% include footer.html %}
+
+  </body>
+</html>

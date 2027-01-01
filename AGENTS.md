@@ -46,7 +46,7 @@ Collection pages (`kind: collection`, listed in `_data/collections.yml`) are not
 
 **Always run this check after adding or removing an essay:**
 ```sh
-diff <(ls *.md | grep -vE '^(CLAUDE|AGENTS|index|about|essays|collections|resume|404|anime|eats)\.md$' | sed 's/\.md$//' | grep -vxF -f <(grep '^- slug:' _data/collections.yml | sed -E 's/.*slug: *"?([^"]*)"?.*/\1/') | sort) \
+diff <(ls *.md | grep -vE '^(CLAUDE|AGENTS|index|about|essays|collections|resume|404|anime|eats|timeline)\.md$' | sed 's/\.md$//' | grep -vxF -f <(grep '^- slug:' _data/collections.yml | sed -E 's/.*slug: *"?([^"]*)"?.*/\1/') | sort) \
      <(grep '^- slug:' _data/essays.yml | sed -E 's/.*slug: *"?([^"]*)"?.*/\1/' | sort)
 ```
 Empty output = in sync. Any output = fix the drift before continuing.
