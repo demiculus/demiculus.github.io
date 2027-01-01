@@ -1,0 +1,14 @@
+{
+  "id": "/timeline/",
+  "name": "Timeline",
+  "short_name": "Timeline",
+  "start_url": "/timeline/",
+  "scope": "/timeline/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#fafaf9",
+  "icons": [
+    { "src": "/img/timeline-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/img/timeline-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

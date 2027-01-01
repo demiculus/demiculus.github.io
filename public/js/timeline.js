@@ -34,6 +34,10 @@
   var daysEl = document.getElementById('timeline-days');
   var moreEl = document.getElementById('timeline-more');
   var statusEl = document.getElementById('timeline-status');
+  var gateEl = document.getElementById('timeline-gate');
+  var gateText = document.getElementById('timeline-gate-text');
+  var gateButton = document.getElementById('timeline-gate-button');
+  var signOutButton = document.getElementById('timeline-sign-out');
   var statusTimer;
 
   var days = {};
@@ -671,22 +675,106 @@
     }
   }
 
+  // ---------- access ----------
+
+  function showGate(text, label, action) {
+    gateText.textContent = text;
+    gateButton.textContent = label;
+    gateButton.disabled = false;
+    gateButton.onclick = async function () {
+      gateButton.disabled = true;
+      await action();
+    };
+    gateEl.hidden = false;
+    moreEl.textContent = '';
+  }
+
+  function askToSignIn(text) {
+    showGate(text, 'Sign in', async function () {
+      var result = await client.auth.signInWithPasskey();
+      if (!result.error) {
+        openTimeline();
+        return;
+      }
+      console.error(result.error);
+      askToSignIn('That did not work. Use a device that has your passkey, and try again.');
+    });
+  }
+
+  // The link Demi opens once: it signs in and saves the passkey.
+  function askToSetUp(token) {
+    showGate('Set up your passkey. You need it to open your timeline.', 'Create passkey', async function () {
+      var result = await client.auth.verifyOtp({ token_hash: token, type: 'magiclink' });
+      if (result.error) {
+        console.error(result.error);
+        history.replaceState(null, '', location.pathname);
+        askToSignIn('This setup link was already used or is too old.');
+        return;
+      }
+      history.replaceState(null, '', location.pathname);
+      await createPasskey();
+    });
+  }
+
+  async function createPasskey() {
+    var result = await client.auth.registerPasskey();
+    // This device already holds the passkey, so there is nothing left to set up.
+    if (!result.error || result.error.code === 'webauthn_credential_exists') {
+      openTimeline();
+      return;
+    }
+    console.error(result.error);
+    showGate('The passkey was not saved. Try again before you leave this page.', 'Create passkey', createPasskey);
+  }
+
+  function openTimeline() {
+    gateEl.hidden = true;
+    signOutButton.hidden = false;
+    signOutButton.addEventListener('click', async function () {
+      // Other devices stay signed in.
+      var result = await client.auth.signOut({ scope: 'local' });
+      if (result.error) showError('Not signed out. Check your connection and try again.');
+    });
+    client.auth.onAuthStateChange(function (event) {
+      if (event === 'SIGNED_OUT') location.reload();
+    });
+
+    loadOlder();
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh();
+    });
+    setInterval(addNewDays, 60000);
+  }
+
+  async function start() {
+    var setup = location.hash.match(/^#setup=([\w-]+)$/);
+    if (setup) {
+      askToSetUp(setup[1]);
+      return;
+    }
+    var result = await client.auth.getSession();
+    if (result.data.session) openTimeline();
+    else if (result.error && result.error.name === 'AuthRetryableFetchError') {
+      showGate('Could not connect.', 'Try again', start);
+    } else askToSignIn('This timeline is private.');
+  }
+
   if (!window.supabase || typeof window.supabase.createClient !== 'function') {
     moreEl.textContent = 'Could not load Supabase.';
     return;
   }
 
-  var client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+  var client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+    auth: { detectSessionInUrl: false, experimental: { passkey: true } },
+  });
   var observer = new IntersectionObserver(
     function (items) {
       if (items[items.length - 1].isIntersecting) loadOlder();
     },
     { rootMargin: '600px' }
   );
-  loadOlder();
-
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) refresh();
+  window.addEventListener('hashchange', function () {
+    if (/^#setup=/.test(location.hash)) location.reload();
   });
-  setInterval(addNewDays, 60000);
+  start();
 })();

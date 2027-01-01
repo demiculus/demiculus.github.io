@@ -23,6 +23,24 @@
   cursor: default;
 }
 
+.timeline-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.timeline-page .timeline-sign-out {
+  min-height: 44px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.timeline-gate {
+  padding: 16px 0 48px;
+}
+
 .timeline-day {
   border-top: 1px solid var(--border);
 }
@@ -334,4 +352,17 @@
   background: var(--text);
   color: var(--bg);
   font-size: 14px;
+}
+
+/* Opened from the phone's home screen, it is an app, not a page of the site. */
+@media (display-mode: standalone) {
+  .topbar,
+  .site-footer {
+    display: none;
+  }
+
+  .page--timeline {
+    padding-top: 16px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
 }

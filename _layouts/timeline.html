@@ -9,7 +9,15 @@
 
     <main class="page page--timeline">
       <section class="timeline-page ph-no-capture">
-        <h1 class="page-title">{{ page.title }}</h1>
+        <div class="timeline-top">
+          <h1 class="page-title">{{ page.title }}</h1>
+          <button id="timeline-sign-out" class="timeline-sign-out" type="button" hidden>Sign out</button>
+        </div>
+
+        <div id="timeline-gate" class="timeline-gate" hidden>
+          <p id="timeline-gate-text" role="status"></p>
+          <button id="timeline-gate-button" class="timeline-send" type="button"></button>
+        </div>
 
         <div id="timeline-days"></div>
         <div id="timeline-more" class="timeline-more">Loading…</div>
@@ -17,8 +25,7 @@
       </section>
 
       <link rel="stylesheet" href="/public/css/timeline.css?v={{ site.time | date: '%s' }}">
-      {% include analytics-script.html %}
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
       <script src="/public/js/timeline-config.js?v={{ site.time | date: '%s' }}"></script>
       <script src="/public/js/timeline.js?v={{ site.time | date: '%s' }}"></script>
     </main>
