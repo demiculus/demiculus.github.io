@@ -24,17 +24,100 @@
 }
 
 .timeline-day {
-  padding: 24px 0 32px;
   border-top: 1px solid var(--border);
 }
 
+.timeline-day.is-open {
+  padding-bottom: 32px;
+}
+
+.timeline-heading {
+  margin: 0;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
+/* The date stays in view while its long form scrolls. */
+.timeline-day.is-open .timeline-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+}
+
+.timeline-page .timeline-toggle {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 0;
+  text-align: left;
+}
+
 .timeline-date {
-  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.timeline-day.is-open .timeline-date {
   font-size: 20px;
+}
+
+.timeline-subdate {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.timeline-summary-weight {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-action {
+  min-width: 40px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.timeline-summary-weight[hidden] + .timeline-action {
+  margin-left: auto;
+}
+
+.timeline-summary {
+  margin-top: -4px;
+  padding-bottom: 16px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.timeline-summary-lines {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.timeline-summary-row {
+  display: flex;
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+
+.timeline-summary-label {
+  flex: 0 0 72px;
+  color: var(--muted);
 }
 
 .timeline-field {
   margin-top: 20px;
+}
+
+.timeline-editor > .timeline-field:first-child {
+  margin-top: 4px;
 }
 
 .timeline-field--inline {
@@ -98,8 +181,20 @@
   padding: 8px 16px;
   border: 1px solid var(--border);
   border-radius: var(--timeline-radius);
+  background: var(--text);
+  color: var(--bg);
   font-size: 15px;
   font-weight: 600;
+}
+
+.timeline-page .timeline-send:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.timeline-page [hidden] {
+  display: none;
 }
 
 .timeline-lines {
@@ -144,45 +239,78 @@
   overflow: hidden;
 }
 
-.timeline-chips {
-  display: flex;
-  flex-wrap: wrap;
+.timeline-line.is-editing {
+  align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
 }
 
-.timeline-chip {
-  display: flex;
-  max-width: 100%;
+.timeline-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.timeline-options + .timeline-add {
+  margin-top: 8px;
+}
+
+.timeline-option {
+  position: relative;
+  min-height: 46px;
   border: 1px solid var(--border);
   border-radius: var(--timeline-radius);
-  color: var(--muted);
-}
-
-.timeline-chip.is-on {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-
-.timeline-page .timeline-chip-add {
-  min-width: 44px;
-  min-height: 42px;
-  padding: 8px 14px;
   font-size: 15px;
-  text-align: left;
+}
+
+.timeline-option.is-wide {
+  grid-column: span 2;
+}
+
+.timeline-option.is-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+
+/* Equal side padding holds the − and +, so a label never moves when picked. */
+.timeline-page .timeline-option-add {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 36px;
+  text-align: center;
   overflow-wrap: anywhere;
 }
 
-.timeline-page .timeline-chip.is-on .timeline-chip-add {
-  padding-right: 4px;
+.timeline-option.is-on .timeline-option-add {
   font-weight: 600;
 }
 
-.timeline-page .timeline-chip .timeline-remove {
+.timeline-option.is-on .timeline-option-add::after,
+.timeline-page .timeline-option-remove {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
   width: 40px;
-  min-height: 42px;
-  color: inherit;
+  color: var(--accent);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.timeline-option.is-on .timeline-option-add::after {
+  content: '+' / '';
+  right: 0;
+}
+
+.timeline-page .timeline-option-remove {
+  left: 0;
+  padding: 0;
+}
+
+.timeline-page .timeline-other {
+  border: 1px dashed var(--border);
+  color: var(--muted);
 }
 
 .timeline-more {

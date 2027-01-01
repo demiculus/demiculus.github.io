@@ -2,7 +2,7 @@
   'use strict';
 
   var FIRST_DAY = '2027-01-01';
-  var DAYS_PER_LOAD = 14;
+  var DAYS_PER_LOAD = 30;
   var ROWS_PER_PAGE = 1000;
   var CHOICES = [
     {
@@ -15,8 +15,19 @@
         '90 min exercise',
         'Rest',
       ],
+      // The section is already called Exercise.
+      shorten: function (value) {
+        return value.replace(/ min exercise$/i, ' min');
+      },
     },
-    { type: 'j', label: 'J', options: ['P', 'NP', 'Gozde'] },
+    {
+      type: 'j',
+      label: 'J',
+      options: ['P', 'NP', 'Gozde'],
+      shorten: function (value) {
+        return value;
+      },
+    },
   ];
 
   var config = window.TIMELINE_CONFIG;
@@ -55,16 +66,18 @@
     return toKey(new Date());
   }
 
-  function dayLabel(key) {
-    var text = toDate(key).toLocaleDateString('en-US', {
+  function renderDate(day) {
+    var key = day.key;
+    var date = toDate(key);
+    var text = date.toLocaleDateString('en-US', {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
-      year: 'numeric',
+      year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
     });
-    if (key === today()) return 'Today · ' + text;
-    if (key === shift(today(), -1)) return 'Yesterday · ' + text;
-    return text;
+    var name = key === today() ? 'Today' : key === shift(today(), -1) ? 'Yesterday' : '';
+    day.date.textContent = name || text;
+    day.subdate.textContent = name ? text : '';
   }
 
   // ---------- helpers ----------
@@ -113,10 +126,55 @@
   // ---------- entries ----------
 
   function renderEntries(day) {
+    renderSummary(day);
+    if (!day.editor) return;
     renderLines(day);
     CHOICES.forEach(function (choice) {
-      renderChips(day, choice);
+      renderOptions(day, choice);
     });
+  }
+
+  function countText(count) {
+    return count > 1 ? ' ×' + count : '';
+  }
+
+  function groupEntries(entries, options) {
+    var groups = new Map();
+    options.forEach(function (option) {
+      groups.set(option.toLowerCase(), { value: option, entries: [] });
+    });
+    entries.forEach(function (entry) {
+      var key = entry.value.toLowerCase();
+      if (!groups.has(key)) groups.set(key, { value: entry.value, entries: [] });
+      groups.get(key).entries.push(entry);
+    });
+    return Array.from(groups.values());
+  }
+
+  // What a closed day shows.
+  function renderSummary(day) {
+    var highlights = ofType(day, 'highlight');
+    day.summary.textContent = '';
+    if (highlights.length) {
+      var list = make('ul', 'timeline-summary-lines');
+      highlights.forEach(function (entry) {
+        list.append(make('li', '', entry.value));
+      });
+      day.summary.append(list);
+    }
+    CHOICES.forEach(function (choice) {
+      var groups = groupEntries(ofType(day, choice.type), []);
+      if (!groups.length) return;
+      var row = make('p', 'timeline-summary-row');
+      var values = groups.map(function (group) {
+        return choice.shorten(group.value) + countText(group.entries.length);
+      });
+      row.append(make('span', 'timeline-summary-label', choice.label), values.join(', '));
+      day.summary.append(row);
+    });
+    day.summaryWeight.textContent = day.weight == null ? '' : day.weight + ' kg';
+    day.empty = !day.entries.length && day.weight == null;
+    renderOpen(day);
   }
 
   function ofType(day, type) {
@@ -163,7 +221,14 @@
     renderEntries(day);
   }
 
-  function addForm(placeholder, maxLength, onAdd) {
+  function keepFocus(button) {
+    // Keeps the phone keyboard open, so the next line can be typed right away.
+    button.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+    });
+  }
+
+  function addForm(day, placeholder, maxLength, onAdd) {
     var form = make('form', 'timeline-add');
     var input = make('input', 'timeline-input');
     input.type = 'text';
@@ -174,18 +239,28 @@
     input.setAttribute('aria-label', placeholder);
     var send = make('button', 'timeline-send', 'Add');
     send.type = 'submit';
-    // Keeps the phone keyboard open, so the next line can be typed right away.
-    send.addEventListener('pointerdown', function (event) {
-      event.preventDefault();
-    });
+    send.disabled = true;
+    keepFocus(send);
     form.append(input, send);
+
+    function setText(text) {
+      input.value = text;
+      send.disabled = !text.trim();
+    }
+
+    input.addEventListener('input', function () {
+      send.disabled = !input.value.trim();
+    });
     form.addEventListener('submit', async function (event) {
       event.preventDefault();
       var value = input.value.trim();
       if (!value) return;
-      input.value = '';
+      setText('');
       var ok = await onAdd(value);
-      if (!ok && !input.value) input.value = value;
+      if (ok) return;
+      if (!input.value) setText(value);
+      form.hidden = false;
+      setOpen(day, true);
     });
     return form;
   }
@@ -218,9 +293,12 @@
     box.maxLength = 1000;
     box.enterKeyHint = 'done';
     box.setAttribute('aria-label', 'Edit highlight');
+    var done = makeButton('timeline-send', 'Save');
+    keepFocus(done);
     day.editing = true;
     item.textContent = '';
-    item.append(box);
+    item.classList.add('is-editing');
+    item.append(box, done);
 
     function fit() {
       box.style.height = 'auto';
@@ -235,6 +313,9 @@
       else renderLines(day);
     }
 
+    done.addEventListener('click', function () {
+      finish(true);
+    });
     box.addEventListener('input', fit);
     box.addEventListener('blur', function () {
       finish(true);
@@ -255,47 +336,59 @@
 
   // ---------- exercise and J ----------
 
-  function renderChips(day, choice) {
-    var groups = new Map();
-    choice.options.forEach(function (option) {
-      groups.set(option.toLowerCase(), { label: option, entries: [] });
-    });
-    ofType(day, choice.type).forEach(function (entry) {
-      var key = entry.value.toLowerCase();
-      if (!groups.has(key)) groups.set(key, { label: entry.value, entries: [] });
-      groups.get(key).entries.push(entry);
-    });
-
-    var list = day.chips[choice.type];
-    list.textContent = '';
-    groups.forEach(function (group) {
+  function renderOptions(day, choice) {
+    var list = day.options[choice.type];
+    while (list.firstChild !== list.lastChild) list.firstChild.remove();
+    groupEntries(ofType(day, choice.type), choice.options).forEach(function (group) {
       var count = group.entries.length;
-      var chip = make('div', 'timeline-chip' + (count ? ' is-on' : ''));
+      var label = choice.shorten(group.value);
+      var option = make('div', 'timeline-option' + (count ? ' is-on' : ''));
+      if (label.length > 9) option.classList.add('is-wide');
       var add = makeButton(
-        'timeline-chip-add',
-        group.label + (count > 1 ? ' ×' + count : ''),
-        'Add ' + group.label + (count ? ', now ' + count : '')
+        'timeline-option-add',
+        label + countText(count),
+        count ? 'Add another ' + label + ', now ' + count : 'Add ' + label
       );
       add.addEventListener('click', function () {
-        addEntry(day, choice.type, group.label);
+        addEntry(day, choice.type, group.value);
       });
-      chip.append(add);
+      option.append(add);
       if (count) {
         var last = group.entries[count - 1];
-        var remove = makeButton('timeline-remove', '×', 'Remove one ' + group.label);
+        var remove = makeButton('timeline-option-remove', '−', 'Remove one ' + label);
         remove.disabled = !!last.pending;
         remove.addEventListener('click', function () {
           removeEntry(day, last);
         });
-        chip.append(remove);
+        option.append(remove);
       }
-      list.append(chip);
+      list.insertBefore(option, list.lastChild);
     });
+  }
+
+  function choiceField(day, choice) {
+    var el = field(choice.label);
+    var list = make('div', 'timeline-options');
+    var other = makeButton('timeline-option timeline-other', 'Other…');
+    var form = addForm(day, 'Other ' + choice.label, 60, function (value) {
+      form.hidden = true;
+      return addEntry(day, choice.type, value);
+    });
+    form.hidden = true;
+    other.addEventListener('click', function () {
+      form.hidden = !form.hidden;
+      if (!form.hidden) form.querySelector('input').focus();
+    });
+    list.append(other);
+    day.options[choice.type] = list;
+    el.append(list, form);
+    return el;
   }
 
   // ---------- weight ----------
 
   function showWeight(day) {
+    if (!day.weightInput) return;
     day.weightInput.value = day.weight == null ? '' : String(Number(day.weight));
   }
 
@@ -325,6 +418,7 @@
       var before = day.weight;
       if (value === before) return;
       day.weight = value;
+      renderSummary(day);
       queue = queue.then(async function () {
         var table = client.from('timeline_weights');
         var ok = await save(
@@ -332,6 +426,7 @@
         );
         if (!ok) {
           if (day.weight === value) day.weight = before;
+          renderSummary(day);
           return;
         }
         note.textContent = 'kg · saved';
@@ -365,6 +460,36 @@
 
   // ---------- days ----------
 
+  function renderOpen(day) {
+    day.el.classList.toggle('is-open', day.open);
+    day.toggle.setAttribute('aria-expanded', String(day.open));
+    day.action.textContent = day.open ? 'Done' : day.empty ? 'Add' : 'Edit';
+    day.summary.hidden = day.open || !day.summary.firstChild;
+    day.summaryWeight.hidden = day.open;
+  }
+
+  function setOpen(day, open) {
+    if (day.open === open) return;
+    day.open = open;
+    if (open && !day.editor) buildEditor(day);
+    if (day.editor) day.editor.hidden = !open;
+    renderOpen(day);
+  }
+
+  function toggleDay(day) {
+    if (!day.open) {
+      setOpen(day, true);
+      return;
+    }
+    // Done also keeps what was typed but not added yet.
+    if (day.editor.contains(document.activeElement)) document.activeElement.blur();
+    day.editor.querySelectorAll('form').forEach(function (form) {
+      if (form.querySelector('input').value.trim()) form.requestSubmit();
+    });
+    setOpen(day, false);
+    day.el.scrollIntoView({ block: 'nearest' });
+  }
+
   function field(label, className) {
     var el = make('div', 'timeline-field' + (className ? ' ' + className : ''));
     el.append(make('h3', 'timeline-label', label));
@@ -372,10 +497,43 @@
   }
 
   function buildDay(key) {
-    var day = { key: key, weight: null, entries: [], chips: {}, editing: false };
+    var day = {
+      key: key,
+      weight: null,
+      entries: [],
+      options: {},
+      editing: false,
+      open: false,
+      empty: true,
+    };
     day.el = make('section', 'timeline-day');
-    day.heading = make('h2', 'timeline-date', dayLabel(key));
+    day.toggle = makeButton('timeline-toggle');
+    day.date = make('span', 'timeline-date');
+    day.subdate = make('span', 'timeline-subdate');
+    day.summaryWeight = make('span', 'timeline-summary-weight');
+    day.action = make('span', 'timeline-action');
+    day.toggle.append(day.date, day.subdate, day.summaryWeight, day.action);
+    day.summary = make('div', 'timeline-summary');
 
+    function toggle() {
+      toggleDay(day);
+    }
+    day.toggle.addEventListener('click', toggle);
+    day.summary.addEventListener('click', function () {
+      // Selecting text to copy must not open the day.
+      if (!String(window.getSelection())) toggle();
+    });
+
+    var heading = make('h2', 'timeline-heading');
+    heading.append(day.toggle);
+    day.el.append(heading, day.summary);
+    renderDate(day);
+    days[key] = day;
+    return day;
+  }
+
+  function buildEditor(day) {
+    day.editor = make('div', 'timeline-editor');
     var weight = field('Weight', 'timeline-field--inline');
     weight.append(weightField(day));
 
@@ -383,27 +541,18 @@
     day.lines = make('ul', 'timeline-lines');
     highlights.append(
       day.lines,
-      addForm('Add a highlight', 1000, function (value) {
+      addForm(day, 'Add a highlight', 1000, function (value) {
         return addEntry(day, 'highlight', value);
       })
     );
 
-    day.el.append(day.heading, weight, highlights);
+    day.editor.append(weight, highlights);
     CHOICES.forEach(function (choice) {
-      var el = field(choice.label);
-      var chips = make('div', 'timeline-chips');
-      day.chips[choice.type] = chips;
-      el.append(
-        chips,
-        addForm('Other', 60, function (value) {
-          return addEntry(day, choice.type, value);
-        })
-      );
-      day.el.append(el);
+      day.editor.append(choiceField(day, choice));
     });
-
-    days[key] = day;
-    return day;
+    day.el.append(day.editor);
+    showWeight(day);
+    renderEntries(day);
   }
 
   async function fetchRange(from, to) {
@@ -440,7 +589,7 @@
   function fill(day, data) {
     day.entries = data.entries[day.key] || [];
     day.weight = data.weights[day.key] == null ? null : data.weights[day.key];
-    if (document.activeElement !== day.weightInput) showWeight(day);
+    showWeight(day);
     renderEntries(day);
   }
 
@@ -461,6 +610,7 @@
       for (var key = to; key >= from; key = shift(key, -1)) {
         var day = buildDay(key);
         fill(day, data);
+        if (key === today()) setOpen(day, true);
         daysEl.append(day.el);
       }
       newest = newest || to;
@@ -492,10 +642,11 @@
       newest = shift(newest, 1);
       var day = buildDay(newest);
       renderEntries(day);
+      if (newest === today()) setOpen(day, true);
       daysEl.prepend(day.el);
     }
     Object.keys(days).forEach(function (key) {
-      days[key].heading.textContent = dayLabel(key);
+      renderDate(days[key]);
     });
   }
 
@@ -516,7 +667,7 @@
     if (saving || seen !== changes) return;
     for (var key = from; key <= to; key = shift(key, 1)) {
       var day = days[key];
-      if (!day.editing && document.activeElement !== day.weightInput) fill(day, data);
+      if (!day.editing && (!day.weightInput || document.activeElement !== day.weightInput)) fill(day, data);
     }
   }
 
