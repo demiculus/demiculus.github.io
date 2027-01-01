@@ -675,6 +675,93 @@
     }
   }
 
+  // ---------- passkeys ----------
+
+  // Supabase can do these steps alone, but it trusts credential.toJSON(), and
+  // Dashlane's version of that loses the data. So the page encodes it here.
+
+  function toBase64Url(buffer) {
+    var text = '';
+    new Uint8Array(buffer).forEach(function (byte) {
+      text += String.fromCharCode(byte);
+    });
+    return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function fromBase64Url(text) {
+    return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), function (char) {
+      return char.charCodeAt(0);
+    });
+  }
+
+  function decodeIds(list) {
+    return (list || []).map(function (item) {
+      return Object.assign({}, item, { id: fromBase64Url(item.id) });
+    });
+  }
+
+  function encodeCredential(credential, fields) {
+    var response = {};
+    fields.forEach(function (name) {
+      if (credential.response[name]) response[name] = toBase64Url(credential.response[name]);
+    });
+    return {
+      id: credential.id,
+      rawId: toBase64Url(credential.rawId),
+      type: 'public-key',
+      response: response,
+      clientExtensionResults: credential.getClientExtensionResults(),
+      authenticatorAttachment: credential.authenticatorAttachment || undefined,
+    };
+  }
+
+  async function registerPasskey() {
+    try {
+      var begin = await client.auth.passkey.startRegistration();
+      if (begin.error) return begin;
+      var options = begin.data.options;
+      var credential = await navigator.credentials.create({
+        publicKey: Object.assign({}, options, {
+          challenge: fromBase64Url(options.challenge),
+          // The account's email is random. Password managers show this name instead.
+          user: { id: fromBase64Url(options.user.id), name: 'Demi', displayName: 'Demi' },
+          excludeCredentials: decodeIds(options.excludeCredentials),
+        }),
+      });
+      return await client.auth.passkey.verifyRegistration({
+        challengeId: begin.data.challenge_id,
+        credential: encodeCredential(credential, ['clientDataJSON', 'attestationObject']),
+      });
+    } catch (error) {
+      return { data: null, error: error };
+    }
+  }
+
+  async function signInWithPasskey() {
+    try {
+      var begin = await client.auth.passkey.startAuthentication();
+      if (begin.error) return begin;
+      var options = begin.data.options;
+      var credential = await navigator.credentials.get({
+        publicKey: Object.assign({}, options, {
+          challenge: fromBase64Url(options.challenge),
+          allowCredentials: decodeIds(options.allowCredentials),
+        }),
+      });
+      return await client.auth.passkey.verifyAuthentication({
+        challengeId: begin.data.challenge_id,
+        credential: encodeCredential(credential, [
+          'clientDataJSON',
+          'authenticatorData',
+          'signature',
+          'userHandle',
+        ]),
+      });
+    } catch (error) {
+      return { data: null, error: error };
+    }
+  }
+
   // ---------- access ----------
 
   function showGate(text, label, action) {
@@ -691,7 +778,7 @@
 
   function askToSignIn(text) {
     showGate(text, 'Sign in', async function () {
-      var result = await client.auth.signInWithPasskey();
+      var result = await signInWithPasskey();
       if (!result.error) {
         openTimeline();
         return;
@@ -717,9 +804,12 @@
   }
 
   async function createPasskey() {
-    var result = await client.auth.registerPasskey();
+    var result = await registerPasskey();
     // This device already holds the passkey, so there is nothing left to set up.
-    if (!result.error || result.error.code === 'webauthn_credential_exists') {
+    var exists =
+      result.error &&
+      (result.error.code === 'webauthn_credential_exists' || result.error.name === 'InvalidStateError');
+    if (!result.error || exists) {
       openTimeline();
       return;
     }
